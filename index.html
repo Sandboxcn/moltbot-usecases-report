@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clawdbot / Moltbot 实际用例收集报告（国内外）</title>
+  <style>
+    :root{--fg:#111;--muted:#666;--bg:#fff;--card:#f6f7f9;--link:#0b57d0;--border:#e5e7eb;}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;line-height:1.55;color:var(--fg);background:var(--bg);margin:0;padding:24px;}
+    main{max-width:980px;margin:0 auto;}
+    h1{font-size:28px;margin:0 0 8px 0;}
+    .sub{color:var(--muted);margin:0 0 20px 0;}
+    a{color:var(--link);text-decoration:none;}
+    a:hover{text-decoration:underline;}
+    .toc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin:16px 0 22px 0;}
+    .toc h2{font-size:16px;margin:0 0 10px 0;}
+    .toc ol{margin:0;padding-left:18px;}
+    .tag{display:inline-block;font-size:12px;color:#0f172a;background:#e2e8f0;border:1px solid #cbd5e1;border-radius:999px;padding:2px 8px;margin-right:6px;}
+    .sec{margin:26px 0;}
+    .note{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px 14px;color:#7c2d12;}
+    .grid{display:grid;grid-template-columns:1fr;gap:12px;}
+    .case{border:1px solid var(--border);border-radius:12px;padding:14px;background:#fff;}
+    .case h3{margin:0 0 8px 0;font-size:16px;}
+    .meta{color:var(--muted);font-size:13px;margin:0 0 10px 0;}
+    ul{margin:8px 0 0 0;padding-left:18px;}
+    code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;}
+    .src{font-size:13px;color:var(--muted);margin-top:10px;}
+    .src a{color:var(--muted);}
+    footer{border-top:1px solid var(--border);margin-top:28px;padding-top:14px;color:var(--muted);font-size:12px;}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Clawdbot / Moltbot 实际用例收集报告（国内外）</h1>
+  <p class="sub">整理时间：2026-01-29（Asia/Shanghai）｜侧重“可复现”的真实案例：尽量包含场景、触发方式、用到的渠道/工具、最终效果，并附引用链接。</p>
+
+  <div class="toc">
+    <h2>目录</h2>
+    <ol>
+      <li><a href="#about">项目与报告范围</a></li>
+      <li><a href="#sources">主要一手来源</a></li>
+      <li><a href="#cases">用例清单（按类别）</a></li>
+      <li><a href="#china">中文圈（国内/华语）内容摘录与观察</a></li>
+      <li><a href="#patterns">模式总结：这些案例共同点是什么</a></li>
+      <li><a href="#refs">引用链接汇总</a></li>
+    </ol>
+  </div>
+
+  <section id="about" class="sec">
+    <h2>1) 项目与报告范围</h2>
+    <p>Moltbot（原名 Clawdbot）是一个<strong>本地优先（local-first）</strong>、可连接多种聊天渠道（WhatsApp / Telegram / Slack / Discord 等）的个人 AI 助手框架。它不仅能聊天，还能通过“工具（tools）/技能（skills）”进行浏览器自动化、文件与命令执行、定时任务（cron）、移动端节点能力（摄像头/录屏/定位）等。</p>
+    <div class="note">
+      <strong>说明：</strong>本报告优先收集“一手可核验”的社区 Showcase、项目 README、作者公开帖子/视频等；中文圈很多是二手教程/报道，会在后文单独标注为“中文圈整理/复述”。
+    </div>
+  </section>
+
+  <section id="sources" class="sec">
+    <h2>2) 主要一手来源</h2>
+    <ul>
+      <li><strong>官方文档 Showcase</strong>：汇集社区项目与帖子（含 X 状态链接、GitHub 仓库、产品页等）。</li>
+      <li><strong>官方仓库 README</strong>：列出支持的渠道、工具类别与使用方式，属于“能力面”的一手说明。</li>
+      <li><strong>部分案例的 GitHub 仓库 README</strong>：可直接看到安装/用法，利于复现。</li>
+    </ul>
+  </section>
+
+  <section id="cases" class="sec">
+    <h2>3) 用例清单（按类别）</h2>
+
+    <h3>3.1 开发/代码：PR 评审、技能生成、工程协作</h3>
+    <div class="grid">
+      <article class="case" id="case-pr-review">
+        <h3>PR Review → Telegram 反馈</h3>
+        <p class="meta"><span class="tag">开发协作</span><span class="tag">Telegram</span><span class="tag">代码审查</span></p>
+        <ul>
+          <li><strong>场景：</strong>开发者完成变更并开 PR，希望机器人做 diff review 并给出“是否可合并”的结论。</li>
+          <li><strong>触发方式：</strong>在 Telegram 中发起 review 请求（或由工作流触发后回传到 Telegram）。</li>
+          <li><strong>用到的渠道/工具：</strong>Telegram 渠道；对 Git diff/PR 内容的读取与总结（通常对应 GitHub/代码工具链）。</li>
+          <li><strong>效果：</strong>机器人回 Telegram 输出「小建议 + 明确合并结论 + 关键修复点（blocking issues）」。</li>
+        </ul>
+        <p class="src">来源：官方 Showcase（含 X 状态链接）— <a href="https://docs.molt.bot/start/showcase">https://docs.molt.bot/start/showcase</a></p>
+      </article>
+
+      <article class="case" id="case-jira-skill-builder">
+        <h3>Jira Skill Builder：在对话中“现场生成”新技能</h3>
+        <p class="meta"><span class="tag">开发效率</span><span class="tag">技能/工具扩展</span><span class="tag">Jira</span></p>
+        <ul>
+          <li><strong>场景：</strong>希望把 Jira 常用操作封装成可复用的 skill。</li>
+          <li><strong>触发方式：</strong>对话中提出“连接 Jira 并生成技能”。</li>
+          <li><strong>用到的渠道/工具：</strong>对话渠道（帖子未限定）；技能系统（skills）；Jira 相关 API/CLI（由 skill 实现）。</li>
+          <li><strong>效果：</strong>在 ClawdHub 出现之前，先通过对话完成技能的生成/测试流程。</li>
+        </ul>
+        <p class="src">来源：官方 Showcase（含 X 状态链接）— <a href="https://docs.molt.bot/start/showcase">https://docs.molt.bot/start/showcase</a></p>
+      </article>
+
+      <article class="case" id="case-linear-cli">
+        <h3>Linear CLI：面向 agent 工作流的终端工具（并支持外部 PR 合入）</h3>
+        <p class="meta"><span class="tag">CLI</span><span class="tag">任务管理</span><span class="tag">集成</span></p>
+        <ul>
+          <li><strong>场景：</strong>在 agentic workflows 中管理 Linear 的 issue / project / workflow。</li>
+          <li><strong>触发方式：</strong>通过 CLI 让 agent 调用（例如让 Moltbot/Claude Code 统一操作）。</li>
+          <li><strong>用到的渠道/工具：</strong>CLI 工具；被 agent 调用后可间接在聊天渠道反馈结果。</li>
+          <li><strong>效果：</strong>可复用的开发流程组件（示例：外部 PR 已合入）。</li>
+        </ul>
+        <p class="src">来源：官方 Showcase — <a href="https://docs.molt.bot/start/showcase">https://docs.molt.bot/start/showcase</a></p>
+      </article>
+    </div>
+
+    <h3>3.2 浏览器自动化：购物、订位、网页任务（无 API）</h3>
+    <div class="grid">
+      <article class="case" id="case-tesco">
+        <h3>Tesco Shop Autopilot：每周采购全自动（仅靠浏览器控制）</h3>
+        <p class="meta"><span class="tag">浏览器自动化</span><span class="tag">无 API</span><span class="tag">购物</span></p>
+        <ul>
+          <li><strong>场景：</strong>每周固定流程：生成/读取 meal plan → 选择常购商品 → 预约配送时段 → 确认下单。</li>
+          <li><strong>触发方式：</strong>定期触发（cron）或对话触发“开始本周采购”。</li>
+          <li><strong>用到的渠道/工具：</strong>浏览器控制工具（Browser Control）；可在聊天渠道回传进度/结果。</li>
+          <li><strong>效果：</strong>不依赖官方 API，直接通过浏览器操作完成闭环下单。</li>
+        </ul>
+        <p class="src">来源：官方 Showcase（含 X 状态链接）— <a href="https://docs.molt.bot/start/showcase">https://docs.molt.bot/start/showcase</a></p>
+      </article>
+
+      <article class="case" id="case-parentpay">
+        <h3>ParentPay 学校餐食：基于坐标的“可靠点击”自动化</h3>
+        <p class="meta"><span class="tag">浏览器自动化</span><span class="tag">育儿</span><span class="tag">坐标点击</span></p>
+        <ul>
+          <li><strong>场景：</strong>英国学校餐食预约/购买（网页表格类 UI）。</li>
+          <li><strong>触发方式：</strong>按周期（每周/每月）或手动指令触发。</li>
+          <li><strong>用到的渠道/工具：</strong>浏览器控制；“鼠标坐标”策略用于提高对表格单元格点击的稳定性。</li>
+          <li><strong>效果：</strong>减少重复劳动，提高成功率（相比纯 DOM 选择器在复杂表格/动态页面上更稳）。</li>
+        </ul>
+        <p class="src">来源：官方 Showcase — <a href="https://docs.molt.bot/start/showcase">https://docs.molt.bot/start/showcase</a></p>
+      </article>
+
+      <article class="case" id="case-tradingview">
+        <h3>TradingView 技术分析：自动登录截图 → 进行图表分析（无 API）</h3>
+        <p class="meta"><span class="tag">浏览器自动化</span><span class="tag">金融</span><span class="tag">截图/视觉</span></p>
+        <ul>
+          <li><strong>场景：</strong>用户想要对 TradingView 图表做技术分析，但不走 API。</li>
+          <li><strong>触发方式：</strong>对话中请求“打开 TradingView → 截图某标的图表 → 进行分析”。</li>
+          <li><strong>用到的渠道/工具：</strong>浏览器自动化 + 截图（图像作为输入），再由模型进行分析总结。</li>
+          <li><strong>效果：</strong>把“网页 UI”当作数据源，实现按需分析。</li>
+        </ul>
+        <p class="src">来源：官方 Showcase — <a href="https://docs.molt.bot/start/showcase">https://docs.molt.bot/start/showcase</a></p>
+      </article>
+    </div>
+
+    <h3>3.3 语音/移动：语音便笺、Talk/Voice 模式</h3>
+    <div class="grid">
+      <article class="case" id="case-telegram-voice-notes">
+        <h3>Telegram Voice Notes：把 TTS 结果以“语音消息”发回（避免自动播放干扰）</h3>
+        <p class="meta"><span class="tag">TTS</span><span class="tag">Telegram</span><span class="tag">语音消息</span></p>
+        <ul>
+          <li><strong>场景：</strong>用户希望把回复变成 Telegram 的 voice note（而不是普通音频文件）。</li>
+          <li><strong>触发方式：</strong>在 Telegram 对话中请求“把这段内容读出来发语音”。</li>
+          <li><strong>用到的渠道/工具：</strong>Telegram 渠道；TTS（文档提到 papla.media 相关实现）。</li>
+          <li><strong>效果：</strong>输出为 Telegram voice note，体验更像真人语音，且“不会烦人的自动播放”。</li>
+        </ul>
+        <p class="src">来源：官方 Showcase（指向 papla.media 文档页）— <a href="https://docs.molt.bot/start/showcase">https://docs.molt.bot/start/showcase</a></p>
+      </article>
+
+      <article class="case" id="case-ios-app-via-telegram">
+        <h3>“全程 Telegram 造 iOS App”：从开发到 TestFlight 发布</h3>
+        <p class="meta"><span class="tag">移动开发</span><span class="tag">Telegram</span><span class="tag">发布</span></p>
+        <ul>
+          <li><strong>场景：</strong>远程状态下只用聊天完成完整 iOS App 开发（含地图、录音等功能），并发布到 TestFlight。</li>
+          <li><strong>触发方式：</strong>在 Telegram 中持续对话式迭代需求/代码/构建。</li>
+          <li><strong>用到的渠道/工具：</strong>Telegram 渠道；本地/远程构建环境（Xcode/构建命令等由工具执行）。</li>
+          <li><strong>效果：</strong>无需打开 IDE 也能推进到可分发版本（对“随时随地开发”是强证据）。</li>
+        </ul>
+        <p class="src">来源：官方 Showcase — <a href="https://docs.molt.bot/start/showcase">https://docs.molt.bot/start/showcase</a></p>
+      </article>
+    </div>
+
+    <h3>3.4 视觉/知识整理：截图→Markdown、每日可视化简报</h3>
+    <div class="grid">
+      <article class="case" id="case-snag">
+        <h3>SNAG：屏幕截图区域 → 视觉模型转写 → Markdown 自动进剪贴板</h3>
+        <p class="meta"><span class="tag">视觉</span><span class="tag">开发工具</span><span class="tag">剪贴板</span></p>
+        <ul>
+          <li><strong>场景：</strong>把屏幕上的 UI、图表、文字、代码、示意图“快速变成 Markdown”，用于贴到 LLM/文档。</li>
+          <li><strong>触发方式：</strong>执行 <code>snag</code> 后拖拽选区（也可配置快捷键）。</li>
+          <li><strong>用到的渠道/工具：</strong>桌面截屏 + 视觉模型（Gemini/OpenRouter/Z.AI）；输出复制到系统剪贴板。</li>
+          <li><strong>效果：</strong>把“屏幕信息”变成结构化文本，适合进一步交给 Moltbot/大模型做总结与行动。</li>
+        </ul>
+        <p class="src">来源：SNAG 项目页（README）— <a href="https://github.com/am-will/snag">https://github.com/am-will/snag</a></p>
+      </article>
+
+      <article class="case" id="case-visual-morning-briefing">
+        <h3>Visual Morning Briefing Scene：每天早晨生成“一张图”的简报场景</h3>
+        <p class="meta"><span class="tag">简报</span><span class="tag">定时任务</span><span class="tag">图像生成</span></p>
+        <ul>
+          <li><strong>场景：</strong>把天气、待办、日期、喜欢的句子/引用等汇总成“单张场景图”。</li>
+          <li><strong>触发方式：</strong>定时任务（cron）在每天早晨触发。</li>
+          <li><strong>用到的渠道/工具：</strong>图像生成能力 + Telegram 等渠道推送。</li>
+          <li><strong>效果：</strong>信息密度高且可视化，适合移动端快速浏览。</li>
+        </ul>
+        <p class="src">来源：官方 Showcase（含 X 状态链接）— <a href="https://docs.molt.bot/start/showcase">https://docs.molt.bot/start/showcase</a></p>
+      </article>
+    </div>
+
+    <h3>3.5 生活/硬件：摄像头、空气净化器、3D 打印机、交通</h3>
+    <div class="grid">
+      <article class="case" id="case-pretty-sky">
+        <h3>Pretty Sky Camera Shots：看到“天空很漂亮”就自动拍一张</h3>
+        <p class="meta"><span class="tag">摄像头</span><span class="tag">自动触发</span><span class="tag">图像</span></p>
+        <ul>
+          <li><strong>场景：</strong>家中屋顶摄像头；希望当天空很漂亮时自动拍照并保存/发送。</li>
+          <li><strong>触发方式：</strong>由摄像头事件或定时检测触发，询问/指令 Moltbot “拍一张天空”。</li>
+          <li><strong>用到的渠道/工具：</strong>节点（node）摄像头能力 + 图像处理/发送（技能实现）。</li>
+          <li><strong>效果：</strong>机器人能“设计技能并拍摄”，强调从需求到落地的自动化闭环。</li>
+        </ul>
+        <p class="src">来源：官方 Showcase（含 X 状态链接）— <a href="https://docs.molt.bot/start/showcase">https://docs.molt.bot/start/showcase</a></p>
+      </article>
+
+      <article class="case" id="case-winix">
+        <h3>Winix 空气净化器控制：先探索确认控制方式，再交给 Moltbot 管理空气质量</h3>
+        <p class="meta"><span class="tag">智能家居</span><span class="tag">硬件控制</span><span class="tag">探索</span></p>
+        <ul>
+          <li><strong>场景：</strong>空气净化器控制协议不明确，需要“发现/确认”控制手段后再自动化。</li>
+          <li><strong>触发方式：</strong>用户提出“帮我控制净化器/维持空气质量”。</li>
+          <li><strong>用到的渠道/工具：</strong>通过开发/探索工具确认控制接口；随后由 Moltbot 定期/按事件执行控制。</li>
+          <li><strong>效果：</strong>展示“探索→验证→自动化运行”的 agent 工作流。</li>
+        </ul>
+        <p class="src">来源：官方 Showcase（含 X 状态链接）— <a href="https://docs.molt.bot/start/showcase">https://docs.molt.bot/start/showcase</a></p>
+      </article>
+
+      <article class="case" id="case-bambu">
+        <h3>Bambu 3D 打印机控制与排障：状态/作业/摄像头/校准一体化</h3>
+        <p class="meta"><span class="tag">硬件</span><span class="tag">3D 打印</span><span class="tag">技能</span></p>
+        <ul>
+          <li><strong>场景：</strong>打印机运维：查看状态、当前任务、相机画面、AMS、校准，并进行故障排查。</li>
+          <li><strong>触发方式：</strong>对话中询问“打印进度/失败原因”，或定期推送状态。</li>
+          <li><strong>用到的渠道/工具：</strong>对应的 ClawdHub skill（Bambu CLI skill）；可与节点摄像头联动。</li>
+          <li><strong>效果：</strong>把设备控制变成对话式操作与自动排障。</li>
+        </ul>
+        <p class="src">来源：官方 Showcase（ClawdHub 项目页链接）— <a href="https://docs.molt.bot/start/showcase">https://docs.molt.bot/start/showcase</a></p>
+      </article>
+
+      <article class="case" id="case-vienna-transport">
+        <h3>维也纳公共交通：实时到站、故障、无障碍电梯状态与路径规划</h3>
+        <p class="meta"><span class="tag">出行</span><span class="tag">实时数据</span><span class="tag">技能</span></p>
+        <ul>
+          <li><strong>场景：</strong>通勤/出行时获取实时到站与扰动信息，特别关注电梯可用性。</li>
+          <li><strong>触发方式：</strong>出门前询问“下一班车/哪条线更稳”；或定时推送。</li>
+          <li><strong>用到的渠道/工具：</strong>对应交通技能（ClawdHub 项目页）；对话渠道回传。</li>
+          <li><strong>效果：</strong>在聊天里完成实时出行决策。</li>
+        </ul>
+        <p class="src">来源：官方 Showcase（ClawdHub 项目页链接）— <a href="https://docs.molt.bot/start/showcase">https://docs.molt.bot/start/showcase</a></p>
+      </article>
+    </div>
+
+    <h3>3.6 多代理/编排：一个网关下的“梦之队”</h3>
+    <div class="grid">
+      <article class="case" id="case-kev-dream-team">
+        <h3>Kev's Dream Team：14+ Agents 编排（Opus 4.5 统筹 + Codex 工人）</h3>
+        <p class="meta"><span class="tag">多代理</span><span class="tag">编排</span><span class="tag">工程化</span></p>
+        <ul>
+          <li><strong>场景：</strong>把不同模型/角色拆成“专家代理”，由一个 orchestrator 统一分配任务，形成可扩展的工程体系。</li>
+          <li><strong>触发方式：</strong>复杂任务到来时由 orchestrator 自动 delegate 给不同 worker；并使用 webhooks/heartbeats 维持持续运行。</li>
+          <li><strong>用到的渠道/工具：</strong>Gateway + 多 agent routing；沙箱/隔离；定时任务（heartbeats/cron）；工作流文档化。</li>
+          <li><strong>效果：</strong>形成“可部署的智能单元（Deployable Intelligence Units）”式架构实践，有完整技术写作沉淀。</li>
+        </ul>
+        <p class="src">来源：Orchestrated AI Articles（README + 文章链接）— <a href="https://github.com/adam91holt/orchestrated-ai-articles">https://github.com/adam91holt/orchestrated-ai-articles</a></p>
+      </article>
+    </div>
+
+    <h3>3.7 消息统一收件箱：让 agent 触达所有聊天平台</h3>
+    <div class="grid">
+      <article class="case" id="case-beeper-cli">
+        <h3>Beeper CLI（beepctl）：用本地 API 读/发/归档消息，让 agent 管理所有聊天</h3>
+        <p class="meta"><span class="tag">消息聚合</span><span class="tag">CLI</span><span class="tag">多平台</span></p>
+        <ul>
+          <li><strong>场景：</strong>把 iMessage/WhatsApp 等多平台会话统一在 Beeper Desktop，再通过 CLI 暴露给 agent。</li>
+          <li><strong>触发方式：</strong>agent 调用 <code>beepctl</code>（或在对话中请求“帮我查看某个联系人/群的未读并回复/归档”）。</li>
+          <li><strong>用到的渠道/工具：</strong>Beeper Desktop API + beepctl CLI；可作为 Moltbot 的技能/外部工具被调用。</li>
+          <li><strong>效果：</strong>用一个入口让 agent 管理几乎所有消息面（读取、搜索、发送、归档），适合做“聊天清理/摘要/待办生成”。</li>
+        </ul>
+        <p class="src">来源：beepctl README — <a href="https://github.com/blqke/beepctl">https://github.com/blqke/beepctl</a></p>
+      </article>
+
+      <article class="case" id="case-moltbot-channels">
+        <h3>官方能力面：支持多种聊天渠道 + 浏览器/节点/Canvas 等工具</h3>
+        <p class="meta"><span class="tag">渠道矩阵</span><span class="tag">工具系统</span><span class="tag">一手文档</span></p>
+        <ul>
+          <li><strong>场景：</strong>用户在“已经在用的渠道”里直接发指令（WhatsApp/Telegram/Slack/Discord/Google Chat/Signal/iMessage/Teams 等），助手在本地执行并回传。</li>
+          <li><strong>触发方式：</strong>消息触发（DM/群 @ 提及/回复）、定时任务、webhook、节点事件等。</li>
+          <li><strong>用到的渠道/工具：</strong>多渠道 + 工具（browser/canvas/nodes/cron/sessions 等）。</li>
+          <li><strong>效果：</strong>形成“对话即控制台”的本地自动化平台。</li>
+        </ul>
+        <p class="src">来源：Moltbot 主仓库 README — <a href="https://github.com/moltbot/moltbot">https://github.com/moltbot/moltbot</a></p>
+      </article>
+    </div>
+
+    <h3>3.8 体育订场：Playtomic 订位 CLI（可作为 Clawdbot 插件）</h3>
+    <div class="grid">
+      <article class="case" id="case-padel-cli">
+        <h3>Padel Court Booking：检查空位并订场（并提供 Clawdbot Plugin 输出）</h3>
+        <p class="meta"><span class="tag">订位</span><span class="tag">CLI</span><span class="tag">插件</span></p>
+        <ul>
+          <li><strong>场景：</strong>监控 Playtomic 上某俱乐部/多个场馆的空场；命中后订场；还可维护订场历史。</li>
+          <li><strong>触发方式：</strong>手动运行 CLI 或由 Moltbot 定期（cron）运行并在命中时推送通知。</li>
+          <li><strong>用到的渠道/工具：</strong>CLI（Go/Nix）；README 指出导出 <code>clawdbotPlugin</code> 供 nix-clawdbot 使用。</li>
+          <li><strong>效果：</strong>把“抢场/盯空位”这种高频流程变成可复现的自动化组件。</li>
+        </ul>
+        <p class="src">来源：padel-cli README — <a href="https://github.com/joshp123/padel-cli">https://github.com/joshp123/padel-cli</a></p>
+      </article>
+    </div>
+
+  </section>
+
+  <section id="china" class="sec">
+    <h2>4) 中文圈（国内/华语）内容摘录与观察</h2>
+    <p>以下内容多为中文教程/报道，对“真实案例”可能存在二次加工，但能反映中文用户关心的落地方向（上手、部署、场景想象）。因此这里作为“国内传播与使用倾向”参考，并明确标注来源。</p>
+
+    <div class="grid">
+      <article class="case" id="china-wenhaofree">
+        <h3>WenHaoFree：移动办公助理 / 家庭自动化 / 信息简报 / 跨平台消息桥接（场景总结）</h3>
+        <p class="meta"><span class="tag">中文总结</span><span class="tag">场景</span></p>
+        <ul>
+          <li><strong>提到的场景：</strong>
+            <ul>
+              <li>移动办公：在 Telegram 语音下达指令整理会议纪要并写入 Notion 待办（示例叙述）。</li>
+              <li>家中控制：部署在家用服务器，接入 Home Assistant，在 WhatsApp 发“我快到家了，开空调/灯”。</li>
+              <li>定时简报：每天早晨抓取新闻源/GitHub Trending，总结后发到 Signal。</li>
+              <li>跨平台消息桥接：作为统一收件箱做过滤/摘要。</li>
+            </ul>
+          </li>
+        </ul>
+        <p class="src">来源：<a href="https://blog.wenhaofree.com/posts/articles/2026-01-26-clawdbot-guide-analysis/">https://blog.wenhaofree.com/posts/articles/2026-01-26-clawdbot-guide-analysis/</a></p>
+      </article>
+
+      <article class="case" id="china-tencent-cloud">
+        <h3>腾讯云开发者社区：Windows/WSL2 上手 + 用命令生成“日工作计划”</h3>
+        <p class="meta"><span class="tag">中文教程</span><span class="tag">可复现</span><span class="tag">CLI</span></p>
+        <ul>
+          <li><strong>场景：</strong>Windows 11 + WSL2 安装；通过 <code>clawdbot agent --message "..."</code> 生成包含时间的 5 项待办（日工作计划）。</li>
+          <li><strong>触发方式：</strong>手动命令行调用 agent。</li>
+          <li><strong>用到的渠道/工具：</strong>CLI（onboard/doctor/status/dashboard/agent）。</li>
+          <li><strong>效果：</strong>“最简单的工作任务”示例：生成计划清单并输出。</li>
+        </ul>
+        <p class="src">来源：<a href="https://cloud.tencent.com/developer/article/2624496">https://cloud.tencent.com/developer/article/2624496</a></p>
+      </article>
+
+      <article class="case" id="china-runoob">
+        <h3>菜鸟教程：能力面概览（读写文件/跑终端/操作浏览器/清空收件箱等）</h3>
+        <p class="meta"><span class="tag">中文教程</span><span class="tag">能力集合</span></p>
+        <ul>
+          <li><strong>强调点：</strong>规划（planning）+ 本地执行（shell/文件/代码）+ 自修复（reflection loop）。</li>
+          <li><strong>示例方向：</strong>订机票、清空收件箱、操作浏览器完成网页任务等（偏能力列举）。</li>
+        </ul>
+        <p class="src">来源：<a href="https://www.runoob.com/ai-agent/moltbot-clawdbot-tutorial.html">https://www.runoob.com/ai-agent/moltbot-clawdbot-tutorial.html</a></p>
+      </article>
+
+      <article class="case" id="china-cnblogs">
+        <h3>博客园：强调“让 AI 自己打开浏览器查资料并总结”作为跑通标志</h3>
+        <p class="meta"><span class="tag">中文教程</span><span class="tag">浏览器工具</span></p>
+        <ul>
+          <li><strong>场景：</strong>给出具体任务，如“去 Hacker News 看最热话题并总结”。</li>
+          <li><strong>触发方式：</strong>对话/命令行指令。</li>
+          <li><strong>用到的渠道/工具：</strong>浏览器工具自动访问网页并读取内容。</li>
+          <li><strong>效果：</strong>用户看到 agent 自主调用工具完成检索与总结，即认为流程跑通。</li>
+        </ul>
+        <p class="src">来源：<a href="https://www.cnblogs.com/147api/p/19534462">https://www.cnblogs.com/147api/p/19534462</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="patterns" class="sec">
+    <h2>5) 模式总结：这些案例共同点是什么</h2>
+    <ul>
+      <li><strong>“聊天渠道 = 入口”：</strong>大量案例把 Telegram/WhatsApp/Slack 当作统一控制台（随时随地触发任务）。</li>
+      <li><strong>“无 API 也能自动化”：</strong>通过浏览器控制把任何网站变成可操作的“界面 API”（购物、订位、分析、后台操作）。</li>
+      <li><strong>“可复现的工程组件”：</strong>不少案例落成 CLI/skill/repo，而不是一次性脚本（如 padel-cli、beepctl、SNAG）。</li>
+      <li><strong>“从探索到运行”：</strong>像净化器控制这类案例体现先探索/确认控制方式，再把策略固化为自动化任务。</li>
+      <li><strong>“编排（orchestration）出现”：</strong>社区开始把单 agent 扩展为多代理协作架构，并总结为可公开复用的工程实践。</li>
+    </ul>
+  </section>
+
+  <section id="refs" class="sec">
+    <h2>6) 引用链接汇总</h2>
+    <ul>
+      <li>官方 Showcase：<a href="https://docs.molt.bot/start/showcase">https://docs.molt.bot/start/showcase</a></li>
+      <li>Moltbot 主仓库 README：<a href="https://github.com/moltbot/moltbot">https://github.com/moltbot/moltbot</a></li>
+      <li>SNAG：<a href="https://github.com/am-will/snag">https://github.com/am-will/snag</a></li>
+      <li>Padel CLI：<a href="https://github.com/joshp123/padel-cli">https://github.com/joshp123/padel-cli</a></li>
+      <li>Orchestrated AI Articles：<a href="https://github.com/adam91holt/orchestrated-ai-articles">https://github.com/adam91holt/orchestrated-ai-articles</a></li>
+      <li>beepctl / beepctl README：<a href="https://github.com/blqke/beepctl">https://github.com/blqke/beepctl</a></li>
+      <li>WenHaoFree（中文指南）：<a href="https://blog.wenhaofree.com/posts/articles/2026-01-26-clawdbot-guide-analysis/">https://blog.wenhaofree.com/posts/articles/2026-01-26-clawdbot-guide-analysis/</a></li>
+      <li>腾讯云开发者社区（中文上手示例）：<a href="https://cloud.tencent.com/developer/article/2624496">https://cloud.tencent.com/developer/article/2624496</a></li>
+      <li>菜鸟教程（中文教程）：<a href="https://www.runoob.com/ai-agent/moltbot-clawdbot-tutorial.html">https://www.runoob.com/ai-agent/moltbot-clawdbot-tutorial.html</a></li>
+      <li>博客园（中文上手）：<a href="https://www.cnblogs.com/147api/p/19534462">https://www.cnblogs.com/147api/p/19534462</a></li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>备注：本报告已写入工作区文件 <code>/Users/llj/clawd/report.html</code>，可直接打开或提交到静态站点。</p>
+  </footer>
+</main>
+</body>
+</html>
